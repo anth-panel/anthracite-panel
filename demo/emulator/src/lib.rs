@@ -8,13 +8,13 @@
 //! (processes and terminal sessions) resets on restart.
 
 use std::collections::BTreeMap;
-use std::fs::OpenOptions;
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
+use std::time::Duration;
 
 use anth_contract::Error;
 use anth_service::{ChunkStream, Handler};
@@ -153,36 +153,23 @@ impl Emulator {
         let Some(path) = &self.state_path else {
             return Ok(None);
         };
-        let lock_path = path.with_extension("lock");
-        if let Some(parent) = lock_path.parent() {
-            shared_dir(parent)?;
-        }
-        let file = OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(&lock_path)
-            .map_err(|error| {
-                Error::internal(format!("opening {}: {error}", lock_path.display()))
-            })?;
-        // Every demo service runs under its own derived uid but the engine gid;
-        // the lock is group-shared like the snapshot it protects. A service that
-        // did not create the inode cannot chmod it, and does not need to.
-        if let Err(error) = file.set_permissions(std::fs::Permissions::from_mode(0o660)) {
-            if error.kind() != std::io::ErrorKind::PermissionDenied {
-                return Err(Error::internal(format!(
-                    "setting {} to 0660: {error}",
-                    lock_path.display()
-                )));
-            }
-        }
+        let parent = path
+            .parent()
+            .ok_or_else(|| Error::internal("the shared snapshot has no parent directory"))?;
+        shared_dir(parent)?;
+        // Lock the directory itself. A lock file would be created under the
+        // service's `umask(077)` and need a chmod before a peer could open it,
+        // leaving a window (and a stale `0600` inode if the owner is killed).
+        // The directory is already group-shared (`0770`) and stable, so its
+        // `flock` has no create/chmod race. The retry covers the creator's
+        // create-then-chmod window on a freshly initialised directory.
+        let file = open_shared_dir(parent)?;
         // SAFETY: `file` is open for the lifetime of the guard; `flock` has no
         // memory preconditions and the descriptor is valid.
         if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) } != 0 {
             return Err(Error::internal(format!(
                 "locking {}: {}",
-                lock_path.display(),
+                parent.display(),
                 std::io::Error::last_os_error()
             )));
         }
@@ -1010,6 +997,25 @@ fn normalize(path: &str) -> Result<String, Error> {
         }
     }
     Ok(format!("/{}", parts.join("/")))
+}
+
+fn open_shared_dir(path: &Path) -> Result<std::fs::File, Error> {
+    let mut attempts = 0;
+    loop {
+        match std::fs::File::open(path) {
+            Ok(file) => return Ok(file),
+            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied && attempts < 5 => {
+                attempts += 1;
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(error) => {
+                return Err(Error::internal(format!(
+                    "opening {}: {error}",
+                    path.display()
+                )))
+            }
+        }
+    }
 }
 
 fn shared_dir(path: &Path) -> Result<(), Error> {
@@ -2520,7 +2526,10 @@ mod tests {
         };
         assert_eq!(mode(path.parent().expect("parent")), 0o770);
         assert_eq!(mode(&path), 0o660);
-        assert_eq!(mode(&path.with_extension("lock")), 0o660);
+        assert!(
+            !path.with_extension("lock").exists(),
+            "the directory lock leaves no lock file"
+        );
     }
 
     #[test]

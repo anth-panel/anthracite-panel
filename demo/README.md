@@ -146,7 +146,8 @@ routes.
 
 The fixtures are deterministic. Files, accounts, network and storage are durable
 and **shared**: every stateful bundle reads and writes one JSON snapshot at
-`state/shared/emulator/host.json` (`0600`, atomic write, cross-process locked).
+`state/shared/emulator/host.json` (`0660`, group-shared, atomic write,
+cross-process locked).
 A mountpoint created by Storage appears in Files, a new account's home is created
 in Files, and Home reads the same network/mount state, so the apps describe one
 host. It
