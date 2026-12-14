@@ -6,9 +6,9 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/janitochvvll2311/anthracite-panel"
+    "url": "https://github.com/anth-panel/anthracite-panel"
   },
-  "homepage": "https://github.com/janitochvvll2311/anthracite-panel",
+  "homepage": "https://github.com/anth-panel/anthracite-panel",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

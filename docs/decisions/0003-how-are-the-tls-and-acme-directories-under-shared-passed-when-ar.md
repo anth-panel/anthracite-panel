@@ -23,5 +23,5 @@ The manifest validator allows at most one {shared} occurrence; certs already der
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

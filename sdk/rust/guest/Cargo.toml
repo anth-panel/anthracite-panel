@@ -6,7 +6,7 @@ license.workspace = true
 readme = "README.md"
 keywords = ["anthracite", "wasm", "guest", "sdk"]
 categories = ["wasm", "development-tools"]
-repository = "https://github.com/janitochvvll2311/anthracite-panel"
+repository = "https://github.com/anth-panel/anthracite-panel"
 description = "The guest SDK: host WIT and the wit-bindgen surface wasm apps use"
 
 [dependencies]

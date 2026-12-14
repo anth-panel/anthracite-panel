@@ -23,5 +23,5 @@ The WIT takes a directory URL, but an arbitrary URL would let a route aim the cl
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

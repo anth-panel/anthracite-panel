@@ -6,7 +6,7 @@ license.workspace = true
 readme = "README.md"
 keywords = ["anthracite", "service", "sdk"]
 categories = ["development-tools"]
-repository = "https://github.com/janitochvvll2311/anthracite-panel"
+repository = "https://github.com/anth-panel/anthracite-panel"
 description = "The native service side of the engine's private WIT-RPC protocol"
 
 [dependencies]

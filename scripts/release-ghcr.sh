@@ -14,7 +14,7 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$root"
-owner=${GHCR_OWNER:-janitochvvll2311}
+owner=${GHCR_OWNER:-anth-panel}
 version=
 make_public=0
 images=
@@ -57,17 +57,17 @@ push demo-sessions anthracite-demo main
 if [ "$make_public" = 1 ]; then
     if command -v gh >/dev/null 2>&1; then
         for package in anthracite-panel anthracite-demo; do
-            if gh api -X PATCH "/user/packages/container/$package" \
+            if gh api -X PATCH "/orgs/$owner/packages/container/$package" \
                 -f visibility=public >/dev/null 2>&1; then
                 echo "ghcr: $package is public"
             else
                 echo "ghcr: could not change $package visibility from the API" >&2
-                echo "      set it to Public at https://github.com/users/$owner/packages/container/$package/settings" >&2
+                echo "      set it to Public at https://github.com/orgs/$owner/packages/container/$package/settings" >&2
             fi
         done
     else
         echo "ghcr: gh is not on PATH; the images are pushed but private" >&2
-        echo "      set each package to Public at https://github.com/users/$owner/packages/container/<package>/settings" >&2
+        echo "      set each package to Public at https://github.com/orgs/$owner/packages/container/<package>/settings" >&2
     fi
 fi
 

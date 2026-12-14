@@ -23,5 +23,5 @@ Third parties need the guest/service libraries, the transport and the panel cont
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

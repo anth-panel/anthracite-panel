@@ -11,7 +11,7 @@ Please **do not open a public issue** for a security vulnerability.
 
 Use GitHub's private vulnerability reporting:
 
-<https://github.com/janitochvvll2311/anthracite-panel/security/advisories/new>
+<https://github.com/anth-panel/anthracite-panel/security/advisories/new>
 
 Include, as far as possible:
 

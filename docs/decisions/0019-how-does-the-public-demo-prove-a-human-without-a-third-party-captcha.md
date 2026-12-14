@@ -62,6 +62,6 @@ difficulty so a client cannot pick easier parameters.
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - `demo/sessions/src/main.rs` (`issue_challenge`, `valid_pow`, `verify_pow`)
 - `demo/sessions/README.md`

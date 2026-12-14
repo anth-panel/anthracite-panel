@@ -23,5 +23,5 @@ One line number makes the compatibility matrix readable, while WIT interfaces ev
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

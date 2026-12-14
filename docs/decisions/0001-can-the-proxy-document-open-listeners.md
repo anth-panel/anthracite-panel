@@ -23,5 +23,5 @@ The authority to bind a port belongs to the manifest and the approval, not to an
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

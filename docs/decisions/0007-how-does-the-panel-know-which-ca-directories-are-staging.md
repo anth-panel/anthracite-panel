@@ -23,5 +23,5 @@ Guessing from the URL text breaks for an internal staging directory. The operato
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

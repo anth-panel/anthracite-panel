@@ -23,5 +23,5 @@ A signature produced by the SDK must be the one the engine verifies. Duplicating
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

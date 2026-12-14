@@ -161,7 +161,7 @@ for variant in core base demo demo-sessions; do
         --config.label "org.opencontainers.image.version=$version" \
         --config.label "org.opencontainers.image.description=Anthracite 0.6.0 $variant variant" \
         --config.label "org.opencontainers.image.licenses=Apache-2.0" \
-        --config.label "org.opencontainers.image.source=https://github.com/janitochvvll2311/anthracite-panel" \
+        --config.label "org.opencontainers.image.source=https://github.com/anth-panel/anthracite-panel" \
         $ports
 
     archive=$out/anthracite-$version-$variant.tar

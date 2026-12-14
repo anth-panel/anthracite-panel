@@ -350,7 +350,7 @@ export function generate(appDir: string, catalog: string): Generation {
       license: "Apache-2.0",
       repository: {
         type: "git",
-        url: "https://github.com/janitochvvll2311/anthracite-panel",
+        url: "https://github.com/anth-panel/anthracite-panel",
       },
       exports: {
         ".": { types: "./dist/index.d.ts", import: "./dist/index.js" },
@@ -374,7 +374,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Generated clients for Anthracite apps"
-repository = "https://github.com/janitochvvll2311/anthracite-panel"
+repository = "https://github.com/anth-panel/anthracite-panel"
 readme = "README.md"
 keywords = ["anthracite", "client", "sdk"]
 categories = ["development-tools"]

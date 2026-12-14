@@ -18,15 +18,15 @@ with `unresolved` instead of the whole document failing to boot.
 
 | Phase | PR | State | Merge |
 | --- | --- | --- | --- |
-| 1 — Manifest v4 and the accepted decisions | [#194](https://github.com/janitochvvll2311/anthracite-panel/pull/194) | merged | squash |
-| 2 — Sandbox L1 and the port capability | [#195](https://github.com/janitochvvll2311/anthracite-panel/pull/195) | merged | squash |
-| 3 — Broker, audit bridge and surface exports | [#196](https://github.com/janitochvvll2311/anthracite-panel/pull/196) | merged | squash |
-| 4 — Certificate manager | [#197](https://github.com/janitochvvll2311/anthracite-panel/pull/197) | merged | squash |
-| 5 — Reverse proxy | [#199](https://github.com/janitochvvll2311/anthracite-panel/pull/199) | merged | squash |
-| 6 — ACME | [#200](https://github.com/janitochvvll2311/anthracite-panel/pull/200) | merged | squash |
-| 7 — Containers | [#201](https://github.com/janitochvvll2311/anthracite-panel/pull/201) | merged | squash |
-| 8 — Store and the manager handoff | [#202](https://github.com/janitochvvll2311/anthracite-panel/pull/202) | merged | squash |
-| 9 — Hardening and release | [#203](https://github.com/janitochvvll2311/anthracite-panel/pull/203) | merged | squash |
+| 1 — Manifest v4 and the accepted decisions | [#194](https://github.com/anth-panel/anthracite-panel/pull/194) | merged | squash |
+| 2 — Sandbox L1 and the port capability | [#195](https://github.com/anth-panel/anthracite-panel/pull/195) | merged | squash |
+| 3 — Broker, audit bridge and surface exports | [#196](https://github.com/anth-panel/anthracite-panel/pull/196) | merged | squash |
+| 4 — Certificate manager | [#197](https://github.com/anth-panel/anthracite-panel/pull/197) | merged | squash |
+| 5 — Reverse proxy | [#199](https://github.com/anth-panel/anthracite-panel/pull/199) | merged | squash |
+| 6 — ACME | [#200](https://github.com/anth-panel/anthracite-panel/pull/200) | merged | squash |
+| 7 — Containers | [#201](https://github.com/anth-panel/anthracite-panel/pull/201) | merged | squash |
+| 8 — Store and the manager handoff | [#202](https://github.com/anth-panel/anthracite-panel/pull/202) | merged | squash |
+| 9 — Hardening and release | [#203](https://github.com/anth-panel/anthracite-panel/pull/203) | merged | squash |
 
 ## Delivered
 

@@ -24,5 +24,5 @@ The acceptance criteria require an HTTP-to-HTTPS redirect, header policy, per-ro
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

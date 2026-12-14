@@ -23,5 +23,5 @@ The design's outline has no way to tell the client that the operator copied the 
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

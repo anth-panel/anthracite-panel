@@ -23,5 +23,5 @@ Cargo has a documented extension point; Bun does not. The Bun integration mirror
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

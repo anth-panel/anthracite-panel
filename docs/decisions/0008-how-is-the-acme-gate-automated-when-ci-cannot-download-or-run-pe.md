@@ -24,5 +24,5 @@ Pebble is a Go binary and a download; the repository has no runner and no vendor
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

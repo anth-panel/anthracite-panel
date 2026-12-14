@@ -23,5 +23,5 @@ The socket is not a network endpoint and cannot be granted by egress; it has to 
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

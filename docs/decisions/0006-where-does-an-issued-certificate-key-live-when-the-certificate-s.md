@@ -23,5 +23,5 @@ Silently dropping a key after the CA counted the issuance would waste a rate lim
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

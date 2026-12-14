@@ -23,5 +23,5 @@ An index that could introduce its own key would be self-signed. Keeping installa
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

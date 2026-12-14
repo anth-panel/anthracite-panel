@@ -23,5 +23,5 @@ Exec is bidirectional on one connection, which the route model cannot express as
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

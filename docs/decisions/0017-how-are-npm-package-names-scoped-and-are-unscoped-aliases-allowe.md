@@ -24,5 +24,5 @@ An npm scope is the only real namespace: it prevents impersonation and centraliz
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

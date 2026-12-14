@@ -23,5 +23,5 @@ The manager must never receive a partial or unverified bundle it could POST to t
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

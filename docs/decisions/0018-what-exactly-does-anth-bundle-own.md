@@ -23,5 +23,5 @@ Publishing anth-bundle must not drag the private contract or wit-parser into a p
 
 ## References
 
-- Repository: janitochvvll2311/anthracite-panel
+- Repository: anth-panel/anthracite-panel
 - Recorded by: feature-implementor

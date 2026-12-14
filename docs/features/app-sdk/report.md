@@ -18,13 +18,13 @@ The contract is [§31](../../design/31-sdk-distribution.md) and ADRs 0013–0018
 
 | Phase | PR | State | Merge |
 | --- | --- | --- | --- |
-| 1 — SDK baseline and distribution contract | [#228](https://github.com/janitochvvll2311/anthracite-panel/pull/228) | merged | squash |
-| 2 — `anth` and `cargo anth` CLI with templates | [#230](https://github.com/janitochvvll2311/anthracite-panel/pull/230) | merged | squash |
-| 3 — `anth-bundle` and publishable Rust crates | [#231](https://github.com/janitochvvll2311/anthracite-panel/pull/231) | merged | squash |
-| 4 — npm packages and Bun plugin | [#232](https://github.com/janitochvvll2311/anthracite-panel/pull/232) | merged | squash |
-| 5 — Templates, examples and documentation | [#233](https://github.com/janitochvvll2311/anthracite-panel/pull/233) | merged | squash |
-| 6 — Publish and release | [#234](https://github.com/janitochvvll2311/anthracite-panel/pull/234) | merged | squash |
-| 7 — Post-release state | [#235](https://github.com/janitochvvll2311/anthracite-panel/pull/235) | merged | squash |
+| 1 — SDK baseline and distribution contract | [#228](https://github.com/anth-panel/anthracite-panel/pull/228) | merged | squash |
+| 2 — `anth` and `cargo anth` CLI with templates | [#230](https://github.com/anth-panel/anthracite-panel/pull/230) | merged | squash |
+| 3 — `anth-bundle` and publishable Rust crates | [#231](https://github.com/anth-panel/anthracite-panel/pull/231) | merged | squash |
+| 4 — npm packages and Bun plugin | [#232](https://github.com/anth-panel/anthracite-panel/pull/232) | merged | squash |
+| 5 — Templates, examples and documentation | [#233](https://github.com/anth-panel/anthracite-panel/pull/233) | merged | squash |
+| 6 — Publish and release | [#234](https://github.com/anth-panel/anthracite-panel/pull/234) | merged | squash |
+| 7 — Post-release state | [#235](https://github.com/anth-panel/anthracite-panel/pull/235) | merged | squash |
 
 ## Delivered
 
@@ -53,7 +53,7 @@ The contract is [§31](../../design/31-sdk-distribution.md) and ADRs 0013–0018
 | --- | --- | --- |
 | crates.io | `anth-error`, `anth-bundle`, `anth-guest`, `anth-service`, `anth-client`, `cargo-anth` at 0.8.0 | published in dependency order |
 | npm | `@anth-panel/{panel,client,wit,cli,create-app,bun-plugin}` 0.8.0 | `latest`, public |
-| GHCR | `ghcr.io/janitochvvll2311/anthracite-panel:{core,base,demo}` and `ghcr.io/janitochvvll2311/anthracite-demo:{main}` | public; immutable `0.8.0-*` tags |
+| GHCR | `ghcr.io/anth-panel/anthracite-panel:{core,base,demo}` and `ghcr.io/anth-panel/anthracite-demo:{main}` | public; immutable `0.8.0-*` tags |
 | GitHub Release | `v0.8.0` | four variants, 21 per-app bundles, `SHA256SUMS` |
 
 The signed release is built with the distribution key at fingerprint
