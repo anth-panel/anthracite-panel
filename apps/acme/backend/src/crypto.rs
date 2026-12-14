@@ -10,13 +10,12 @@ use anth_contract::Error;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine as _;
 use hmac::{Hmac, Mac};
+use p256::ecdsa::signature::Signer as _;
 use p256::ecdsa::{Signature, SigningKey};
 use p256::elliptic_curve::sec1::ToEncodedPoint;
-use p256::pkcs8::LineEnding;
-use rsa::pkcs1v15::SigningKey as RsaSigningKey;
-use rsa::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _};
-use rsa::signature::{SignatureEncoding, Signer as _};
-use rsa::{RsaPrivateKey, RsaPublicKey};
+use p256::pkcs8::{self as p256_pkcs8, DecodePrivateKey as _, EncodePrivateKey as _};
+use rsa::pkcs8::{self as rsa_pkcs8, DecodePrivateKey as _, EncodePrivateKey as _};
+use rsa::{PrivateKey, PublicKey};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -26,14 +25,14 @@ pub const RSA: &str = "rsa-2048";
 /// One account key, loaded from `{data}/accounts/<id>/account.key.pem`.
 pub enum AccountKey {
     Ec(p256::SecretKey),
-    Rsa(Box<RsaPrivateKey>),
+    Rsa(Box<PrivateKey>),
 }
 
 impl AccountKey {
     pub fn generate(key_type: &str) -> Result<Self, Error> {
         match parse_key_type(key_type)? {
             EC => Ok(Self::Ec(p256::SecretKey::random(&mut rand_core()))),
-            RSA => RsaPrivateKey::new(&mut rand_core(), 2048)
+            RSA => PrivateKey::new(&mut OsRng, 2048)
                 .map(|key| Self::Rsa(Box::new(key)))
                 .map_err(|error| Error::internal(format!("generating an RSA key: {error}"))),
             _ => unreachable!("parse_key_type validated the value"),
@@ -44,7 +43,7 @@ impl AccountKey {
         if let Ok(key) = p256::SecretKey::from_pkcs8_pem(pem) {
             return Ok(Self::Ec(key));
         }
-        RsaPrivateKey::from_pkcs8_pem(pem)
+        PrivateKey::from_pkcs8_pem(pem)
             .map(|key| Self::Rsa(Box::new(key)))
             .map_err(|error| Error::invalid(format!("the account key is not PKCS#8: {error}")))
     }
@@ -52,11 +51,11 @@ impl AccountKey {
     pub fn to_pem(&self) -> Result<String, Error> {
         match self {
             Self::Ec(key) => key
-                .to_pkcs8_pem(LineEnding::LF)
+                .to_pkcs8_pem(p256_pkcs8::LineEnding::LF)
                 .map(|pem| pem.to_string())
                 .map_err(|error| Error::internal(format!("encoding the account key: {error}"))),
             Self::Rsa(key) => key
-                .to_pkcs8_pem(LineEnding::LF)
+                .to_pkcs8_pem(rsa_pkcs8::LineEnding::LF)
                 .map(|pem| pem.to_string())
                 .map_err(|error| Error::internal(format!("encoding the account key: {error}"))),
         }
@@ -101,13 +100,9 @@ impl AccountKey {
                 let signature: Signature = signing.sign(message);
                 Ok(signature.to_bytes().to_vec())
             }
-            Self::Rsa(key) => {
-                let signing = RsaSigningKey::<Sha256>::new(key.as_ref().clone());
-                signing
-                    .try_sign(message)
-                    .map(|signature| signature.to_vec())
-                    .map_err(|error| Error::internal(format!("signing with RS256: {error}")))
-            }
+            Self::Rsa(key) => key
+                .pkcs1v15_sign::<rsa::sha2::Sha256>(message)
+                .map_err(|error| Error::internal(format!("signing with RS256: {error}"))),
         }
     }
 
@@ -119,19 +114,44 @@ impl AccountKey {
     }
 }
 
-fn rsa_jwk(key: &RsaPublicKey) -> Value {
+fn rsa_jwk(key: &PublicKey) -> Value {
     use rsa::traits::PublicKeyParts;
     json!({
-        "e": URL_SAFE_NO_PAD.encode(key.e().to_bytes_be()),
+        "e": URL_SAFE_NO_PAD.encode(key.e().to_be_bytes_trimmed_vartime()),
         "kty": "RSA",
-        "n": URL_SAFE_NO_PAD.encode(key.n().to_bytes_be()),
+        "n": URL_SAFE_NO_PAD.encode(key.n().to_be_bytes_trimmed_vartime()),
     })
 }
 
+/// `rand_core::OsRng` for p256's `rand_core` version.
 fn rand_core() -> p256::elliptic_curve::rand_core::OsRng {
-    // p256 re-exports the same `rand_core` version used by the `rsa` crate.
     p256::elliptic_curve::rand_core::OsRng
 }
+
+/// `TryCryptoRng` for `rsa` 0.10's `rand_core` version, backed by getrandom.
+struct OsRng;
+
+impl rsa::rand_core::TryRng for OsRng {
+    type Error = getrandom::Error;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        let mut bytes = [0u8; 4];
+        self.try_fill_bytes(&mut bytes)?;
+        Ok(u32::from_le_bytes(bytes))
+    }
+
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        let mut bytes = [0u8; 8];
+        self.try_fill_bytes(&mut bytes)?;
+        Ok(u64::from_le_bytes(bytes))
+    }
+
+    fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
+        getrandom::getrandom(dst)
+    }
+}
+
+impl rsa::rand_core::TryCryptoRng for OsRng {}
 
 pub fn parse_key_type(key_type: &str) -> Result<&'static str, Error> {
     match key_type.trim().to_ascii_lowercase().as_str() {
@@ -245,10 +265,10 @@ pub fn certificate_key(key_type: &str) -> Result<CertificateKey, Error> {
             Ok(CertificateKey { key, pem })
         }
         RSA => {
-            let key = RsaPrivateKey::new(&mut rand_core(), 2048)
+            let key = PrivateKey::new(&mut OsRng, 2048)
                 .map_err(|error| Error::internal(format!("generating the RSA key: {error}")))?;
             let pem = key
-                .to_pkcs8_pem(LineEnding::LF)
+                .to_pkcs8_pem(rsa_pkcs8::LineEnding::LF)
                 .map_err(|error| Error::internal(format!("encoding the RSA key: {error}")))?
                 .to_string();
             let key = rcgen::KeyPair::from_pem(&pem)
