@@ -8,13 +8,13 @@
 //! (processes and terminal sessions) resets on restart.
 
 use std::collections::BTreeMap;
-use std::fs::OpenOptions;
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::PermissionsExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
+use std::time::Duration;
 
 use anth_contract::Error;
 use anth_service::{ChunkStream, Handler};
@@ -153,27 +153,23 @@ impl Emulator {
         let Some(path) = &self.state_path else {
             return Ok(None);
         };
-        let lock_path = path.with_extension("lock");
-        if let Some(parent) = lock_path.parent() {
-            std::fs::create_dir_all(parent).map_err(|error| {
-                Error::internal(format!("creating {}: {error}", parent.display()))
-            })?;
-        }
-        let file = OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(&lock_path)
-            .map_err(|error| {
-                Error::internal(format!("opening {}: {error}", lock_path.display()))
-            })?;
+        let parent = path
+            .parent()
+            .ok_or_else(|| Error::internal("the shared snapshot has no parent directory"))?;
+        shared_dir(parent)?;
+        // Lock the directory itself. A lock file would be created under the
+        // service's `umask(077)` and need a chmod before a peer could open it,
+        // leaving a window (and a stale `0600` inode if the owner is killed).
+        // The directory is already group-shared (`0770`) and stable, so its
+        // `flock` has no create/chmod race. The retry covers the creator's
+        // create-then-chmod window on a freshly initialised directory.
+        let file = open_shared_dir(parent)?;
         // SAFETY: `file` is open for the lifetime of the guard; `flock` has no
         // memory preconditions and the descriptor is valid.
         if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) } != 0 {
             return Err(Error::internal(format!(
                 "locking {}: {}",
-                lock_path.display(),
+                parent.display(),
                 std::io::Error::last_os_error()
             )));
         }
@@ -294,16 +290,14 @@ impl Emulator {
         })
         .map_err(|error| Error::internal(format!("encoding host state: {error}")))?;
         if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|error| {
-                Error::internal(format!("creating {}: {error}", parent.display()))
-            })?;
+            shared_dir(parent)?;
         }
         let temporary = path.with_extension("json.tmp");
         std::fs::write(&temporary, &bytes).map_err(|error| {
             Error::internal(format!("writing {}: {error}", temporary.display()))
         })?;
-        std::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o600)).map_err(
-            |error| Error::internal(format!("setting {} to 0600: {error}", temporary.display())),
+        std::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o660)).map_err(
+            |error| Error::internal(format!("setting {} to 0660: {error}", temporary.display())),
         )?;
         std::fs::rename(&temporary, path)
             .map_err(|error| Error::internal(format!("publishing {}: {error}", path.display())))
@@ -1003,6 +997,40 @@ fn normalize(path: &str) -> Result<String, Error> {
         }
     }
     Ok(format!("/{}", parts.join("/")))
+}
+
+fn open_shared_dir(path: &Path) -> Result<std::fs::File, Error> {
+    let mut attempts = 0;
+    loop {
+        match std::fs::File::open(path) {
+            Ok(file) => return Ok(file),
+            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied && attempts < 5 => {
+                attempts += 1;
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(error) => {
+                return Err(Error::internal(format!(
+                    "opening {}: {error}",
+                    path.display()
+                )))
+            }
+        }
+    }
+}
+
+fn shared_dir(path: &Path) -> Result<(), Error> {
+    std::fs::create_dir_all(path)
+        .map_err(|error| Error::internal(format!("creating {}: {error}", path.display())))?;
+    // Only the creator owns the directory; the rest inherit the mode. A
+    // permission error means another service already shared it.
+    match std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o770)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => Ok(()),
+        Err(error) => Err(Error::internal(format!(
+            "setting {} to 0770: {error}",
+            path.display()
+        ))),
+    }
 }
 
 fn entry(path: &str, node: &Node) -> Value {
@@ -2468,6 +2496,39 @@ mod tests {
                 .expect_err("the home is gone")
                 .kind(),
             ErrorKind::NotFound
+        );
+    }
+
+    #[test]
+    fn shared_state_is_group_shared() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = std::env::temp_dir()
+            .join("anthracite-panel")
+            .join(format!("shared-modes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("emulator").join("host.json");
+        let emulator = Emulator::open(Some(path.clone())).expect("open");
+        emulator
+            .call(
+                STORAGE,
+                "attach",
+                json!({"device": "/dev/sdc", "mountpoint": "/media/sd", "filesystem": "exfat"}),
+            )
+            .expect("attach persists the snapshot");
+
+        let mode = |path: &std::path::Path| {
+            std::fs::metadata(path)
+                .expect("metadata")
+                .permissions()
+                .mode()
+                & 0o777
+        };
+        assert_eq!(mode(path.parent().expect("parent")), 0o770);
+        assert_eq!(mode(&path), 0o660);
+        assert!(
+            !path.with_extension("lock").exists(),
+            "the directory lock leaves no lock file"
         );
     }
 
